@@ -10,4 +10,5 @@ urlpatterns = [
     path( "videos/",views.videos_page, name="videos"),
     path("fetch_video_playlists/<int:timeperiod_id>/<int:region_id>/",views.fetch_video_playlists,name="fetch_video_playlists"),
     path("fetch_playlist_videos/<int:playlist_id>/", views.fetch_playlist_videos,  name="fetch_playlist_videos"),
+    path("api/chat/", views.chatbot, name="chatbot"),
 ]

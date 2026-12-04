@@ -136,3 +136,68 @@ def fetch_playlist_videos(request, playlist_id):
         "playlist": playlist.name,
         "videos": list(videos)
     })
+    
+import json
+import logging
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from langchain_core.messages import HumanMessage
+
+logger = logging.getLogger(__name__)
+
+
+@require_POST
+def chatbot(request):
+
+    try:
+        data = json.loads(request.body)
+
+        if not isinstance(data, dict):
+            return JsonResponse(
+                {"error": "Invalid request"},
+                status=400
+            )
+
+        question = data.get("message", "")
+
+        if not isinstance(question, str) or not question.strip():
+            return JsonResponse(
+                {"error": "Message is required"},
+                status=400
+            )
+
+        if len(question) > 1000:
+            return JsonResponse(
+                {"error": "Message is too long"},
+                status=400
+            )
+
+        from .agents.history_agent import history_agent
+
+        result = history_agent.invoke(
+            {
+                "messages": [
+                    HumanMessage(content=question.strip())
+                ]
+            },
+            config={"recursion_limit": 20}
+        )
+
+        return JsonResponse({
+            "answer": result["messages"][-1].content
+        })
+
+    except (ValueError, UnicodeError):
+        return JsonResponse(
+            {"error": "Invalid JSON"},
+            status=400
+        )
+
+    except Exception:
+        logger.exception("Chatbot execution failed")
+
+        return JsonResponse(
+            {"error": "AI service unavailable"},
+            status=500
+        )

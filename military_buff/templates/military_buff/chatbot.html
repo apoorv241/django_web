@@ -1,0 +1,53 @@
+<!-- Floating Chatbot Button -->
+<button id="chatbot-toggle"
+        type="button"
+        aria-label="Open AI chatbot">
+    🤖
+</button>
+
+<!-- Chatbot Window -->
+<div id="chatbot-window">
+
+    <div class="chatbot-header">
+        <div>
+            <strong>Military Bud AI</strong>
+            <small>Military History Assistant</small>
+        </div>
+
+        <button id="chatbot-close" type="button">
+            &times;
+        </button>
+    </div>
+
+    <!-- Messages -->
+    <div id="chatbot-messages">
+
+        <div class="bot-message">
+            Hello! I am Military Bud AI.
+
+            Ask me about military history, books,
+            documentaries and games.
+        </div>
+
+    </div>
+
+    <!-- User Input -->
+    <form id="chatbot-form"
+          data-url="{% url 'chatbot' %}">
+
+        {% csrf_token %}
+
+        <input type="text"
+               id="chatbot-input"
+               placeholder="Ask a question..."
+               autocomplete="off"
+               maxlength="1000"
+               required>
+
+        <button type="submit" id="chatbot-send">
+            Send
+        </button>
+
+    </form>
+
+</div>
