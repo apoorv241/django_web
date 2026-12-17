@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -33,10 +34,23 @@ git checkout --detach "$SHA"
 # Validate Docker configuration
 docker compose config --quiet
 
-# Start or keep the database healthy
+# Keep the existing database running for backup
 docker compose up -d --no-recreate --wait db
 
-# Back up production PostgreSQL before migrations
+# Download the required database image
+echo "Pulling PostgreSQL image..."
+docker compose pull db
+
+# Build the new Django Docker image
+echo "Building Django image..."
+docker compose build web
+
+# Stop the website to prevent database writes
+echo "Stopping web application..."
+docker compose stop web
+
+# Back up production PostgreSQL before updating
+# the database container or running migrations
 mkdir -p /home/ec2-user/backups
 chmod 700 /home/ec2-user/backups
 umask 077
@@ -44,29 +58,50 @@ umask 077
 BACKUP="/home/ec2-user/backups/db_$(date -u +%Y%m%d_%H%M%S).dump"
 
 docker compose exec -T db sh -c \
-  'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-  > "$BACKUP"
+    'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+    > "$BACKUP"
 
 test -s "$BACKUP"
+
 docker compose exec -T db pg_restore -l \
-  < "$BACKUP" > /dev/null
+    < "$BACKUP" > /dev/null
 
 echo "Database backup: $BACKUP"
 
-# Build the new Django Docker image
-docker compose build web
+# Update PostgreSQL container if image or
+# configuration has changed
+echo "Updating PostgreSQL container..."
+
+docker compose up -d --wait db
+
+# Display the running database image
+echo "Current database image:"
+
+docker inspect "$(docker compose ps -q db)" \
+    --format '{{.Config.Image}}'
+
+# Verify that pgvector is available
+echo "Checking pgvector availability..."
+
+docker compose exec -T db sh -c \
+    'test -f "$(pg_config --sharedir)/extension/vector.control"'
+
+echo "pgvector extension is available"
 
 # Apply pending migrations
-docker compose run --rm --no-deps -T web \
-    python manage.py migrate --noinput
+echo "Applying Django migrations..."
+
+docker compose run --rm --no-deps -T \
+    --entrypoint python web \
+    manage.py migrate --noinput
 
 # Start the updated Django container
+echo "Starting Django application..."
+
 docker compose up -d --no-deps web
 
 # Check Django
 docker compose exec -T web python manage.py check
-
-# Verify HTTP response
 
 # Wait for Django/Gunicorn to become ready
 echo "Waiting for Django to respond..."
@@ -96,8 +131,6 @@ if [ "$READY" != "true" ]; then
     exit 1
 fi
 
-echo "Deployment successful!"
-
-
 echo "Deployment successful: $SHA"
+
 docker compose ps
