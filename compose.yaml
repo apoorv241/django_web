@@ -3,7 +3,7 @@ services:
 
   # PostgreSQL Database
   db:
-    image: postgres:17
+    image: pgvector/pgvector:pg17
     restart: unless-stopped
 
     environment:

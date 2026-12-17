@@ -1,0 +1,191 @@
+
+{% extends 'military_buff/base.html' %}
+
+{% block title %}
+Suggestions | Military Bud
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8 col-md-10">
+
+            <div class="text-center mb-4">
+
+                <h1 class="fw-bold">
+                    Share Your Suggestions
+                </h1>
+
+                <p class="text-muted">
+                    Help us improve Military Bud.
+                    Recommend military history books,
+                    documentaries, games, playlists
+                    or new website features.
+                </p>
+
+            </div>
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags }}
+                                alert-dismissible fade show"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        {{ form.non_field_errors }}
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label"
+                                       for="{{ form.name.id_for_label }}">
+                                    Your Name (Optional)
+                                </label>
+
+                                {{ form.name }}
+
+                                <div class="text-danger small">
+                                    {{ form.name.errors }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label"
+                                       for="{{ form.email.id_for_label }}">
+                                    Email (Optional)
+                                </label>
+
+                                {{ form.email }}
+
+                                <div class="text-danger small">
+                                    {{ form.email.errors }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label"
+                                   for="{{ form.category.id_for_label }}">
+                                Suggestion Category
+                            </label>
+
+                            {{ form.category }}
+
+                            <div class="text-danger small">
+                                {{ form.category.errors }}
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label"
+                                   for="{{ form.title.id_for_label }}">
+                                Title
+                            </label>
+
+                            {{ form.title }}
+
+                            <div class="text-danger small">
+                                {{ form.title.errors }}
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label"
+                                   for="{{ form.suggestion.id_for_label }}">
+                                Your Suggestion
+                            </label>
+
+                            {{ form.suggestion }}
+
+                            <div class="text-danger small">
+                                {{ form.suggestion.errors }}
+                            </div>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label"
+                                   for="{{ form.reference_url.id_for_label }}">
+                                Reference URL (Optional)
+                            </label>
+
+                            {{ form.reference_url }}
+
+                            <div class="form-text">
+                                Provide a link to a book,
+                                documentary, game or other resource.
+                            </div>
+
+                            <div class="text-danger small">
+                                {{ form.reference_url.errors }}
+                            </div>
+
+                        </div>
+
+                        <div class="d-grid">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-lg">
+
+                                Submit Suggestion
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <p class="text-center text-muted mt-4 small">
+
+                Your suggestions help us build a better
+                military history platform.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,10 +1,13 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect
 from django.http import HttpResponse
 from django.http import JsonResponse
 from .models import Region, TimePeriod, Book , Game  ,VideoPlaylist, Video
 from django.db.models import Count
 from django.shortcuts import get_object_or_404 
 from django.views.decorators.http import require_GET
+
+from django.contrib import messages
+from .forms import SuggestionForm
 
 import uuid
 import json
@@ -216,3 +219,32 @@ def chatbot(request):
             {"error": "AI service unavailable"},
             status=500
         )
+
+def suggestions(request):
+
+    if request.method == "POST":
+
+        form = SuggestionForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Thank you! Your suggestion has been submitted successfully."
+            )
+
+            return redirect(request.path)
+
+    else:
+
+        form = SuggestionForm()
+
+    return render(
+        request,
+        "military_buff/suggestions.html",
+        {
+            "form": form
+        }
+    )

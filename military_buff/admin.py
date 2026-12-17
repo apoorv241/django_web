@@ -10,3 +10,4 @@ for model in vars(models).values():
 		and not model._meta.abstract
 	):
 		admin.site.register(model)
+
