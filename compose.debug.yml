@@ -1,0 +1,5 @@
+services:
+  web:
+    environment:
+      PYTHONUNBUFFERED: "1"
+      GUNICORN_CMD_ARGS: "--access-logfile - --error-logfile - --capture-output --log-level debug"
