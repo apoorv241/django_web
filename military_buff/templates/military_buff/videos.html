@@ -597,22 +597,23 @@ $(document).ready(function () {
             url, method: "GET", dataType: "json",
 
             success: function (response) {
+            videosList.replaceChildren();
 
-                videosList.replaceChildren();
+            const videos = Array.isArray(response.videos)
+                ? response.videos : [];
 
-                const videos = Array.isArray(response.videos) ? response.videos : [];
-
-                if (videos.length === 0) {
-
-                    showVideoMessage("No videos have been added to this playlist yet.");
-
-                    return;
-
-                }
-
+            if (videos.length === 0) {
+                showVideoMessage("No videos have been added to this playlist yet.");
+            } else {
                 videos.forEach(v => videosList.appendChild(createVideoCard(v)));
+            }
 
-            },
+            // Automatically scroll to the video section
+            videosSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        },
 
             error: function (xhr, status) {
 
