@@ -5,6 +5,9 @@ from .models import Region, TimePeriod, Book , Game  ,VideoPlaylist, Video
 from django.db.models import Count
 from django.shortcuts import get_object_or_404 
 from django.views.decorators.http import require_GET
+
+import uuid
+import json
 # Create your views here.
 
 @require_GET
@@ -147,6 +150,7 @@ from langchain_core.messages import HumanMessage
 logger = logging.getLogger(__name__)
 
 
+
 @require_POST
 def chatbot(request):
 
@@ -173,6 +177,12 @@ def chatbot(request):
                 status=400
             )
 
+        # Create a unique thread ID for each session
+        if "chatbot_thread_id" not in request.session:
+            request.session["chatbot_thread_id"] = str(uuid.uuid4())
+
+        thread_id = request.session["chatbot_thread_id"]
+
         from .agents.history_agent import history_agent
 
         result = history_agent.invoke(
@@ -181,7 +191,12 @@ def chatbot(request):
                     HumanMessage(content=question.strip())
                 ]
             },
-            config={"recursion_limit": 20}
+            config={
+                "recursion_limit": 20,
+                "configurable": {
+                    "thread_id": thread_id
+                }
+            }
         )
 
         return JsonResponse({

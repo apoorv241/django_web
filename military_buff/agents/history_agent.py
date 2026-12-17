@@ -6,7 +6,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
-
+from langgraph.checkpoint.memory import InMemorySaver
 from .tools import search_books, search_videos, search_games
 
 
@@ -20,10 +20,14 @@ tools = [
     search_games
 ]
 
-model = ChatOpenAI(model="gpt-4o").bind_tools(tools)
+model = ChatOpenAI(model="gpt-4o",temperature=0.5).bind_tools(tools)
 
+
+import traceback
 
 def our_agent(state: AgentState) -> AgentState:
+
+    print("Agent execution started", flush=True)
 
     system_prompt = SystemMessage(content="""
 You are Military Bud AI, a military history assistant.
@@ -35,6 +39,7 @@ You are Military Bud AI, a military history assistant.
 - Extract meaningful historical keywords.
 - Retry with shorter keywords if no results are found.
 - Format all responses using Markdown.
+- Ask if the user wants to open the link.
 
 When recommending a video, book or game, use this format:
 
@@ -53,17 +58,38 @@ When recommending a video, book or game, use this format:
 - Never invent URLs or database records.
 """)
 
-    response = model.invoke(
-        [system_prompt] + list(state["messages"])
-    )
+    try:
+        print("Calling model...", flush=True)
 
-    return {"messages": [response]}
 
+        response = model.invoke(
+            [system_prompt] + list(state["messages"])
+        )
+
+        print("Model response received", flush=True)
+
+        print("Full response:", response, flush=True)
+
+        print("Content:", response.content, flush=True)
+
+        print("Tool calls:", response.tool_calls, flush=True)
+
+        return {"messages": [response]}
+
+    except Exception as e:
+        print("Agent execution failed:", str(e), flush=True)
+
+        traceback.print_exc()
+
+        raise
 
 graph = StateGraph(AgentState)
 
 graph.add_node("agent", our_agent)
-graph.add_node("tools", ToolNode(tools))
+graph.add_node(
+    "tools",
+    ToolNode(tools, handle_tool_errors=True)
+)
 
 graph.add_edge(START, "agent")
 
@@ -77,5 +103,8 @@ graph.add_conditional_edges(
 )
 
 graph.add_edge("tools", "agent")
+memory = InMemorySaver()
+history_agent = graph.compile(checkpointer=memory)
 
-history_agent = graph.compile()
+
+    

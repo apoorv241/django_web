@@ -1,3 +1,4 @@
+
 from langchain_core.tools import tool
 from urllib.parse import urlparse, parse_qs
 from django.db.models import Q
@@ -13,12 +14,31 @@ def search_by_title(model, keyword: str):
     if not keyword:
         return []
 
-    print("Searching for:", keyword)
+    fields = {
+        field.name for field in model._meta.get_fields()
+    }
+
+    if "title" in fields:
+        title_field = "title"
+
+    elif "name" in fields:
+        title_field = "name"
+
+    else:
+        raise ValueError(
+            f"{model.__name__} has no title or name field"
+        )
+
+    lookup = f"{title_field}__icontains"
+
+    print("Searching model:", model.__name__, flush=True)
+    print("Searching field:", title_field, flush=True)
+    print("Searching for:", keyword, flush=True)
 
     # First search using the complete phrase
     results = list(
         model.objects.filter(
-            title__icontains=keyword
+            **{lookup: keyword}
         ).values()[:10]
     )
 
@@ -32,7 +52,8 @@ def search_by_title(model, keyword: str):
         "documentaries", "documentary",
         "books", "book", "games", "game",
         "find", "show", "me", "in",
-        "database", "recommend"
+        "database", "recommend", "all",
+        "give", "related", "to"
     }
 
     words = [
@@ -40,7 +61,7 @@ def search_by_title(model, keyword: str):
         if word not in stop_words
     ]
 
-    print("Extracted keywords:", words)
+    print("Extracted keywords:", words, flush=True)
 
     if not words:
         return []
@@ -48,7 +69,7 @@ def search_by_title(model, keyword: str):
     query = Q()
 
     for word in words:
-        query |= Q(title__icontains=word)
+        query |= Q(**{lookup: word})
 
     return list(
         model.objects.filter(query).values()[:10]
@@ -100,20 +121,29 @@ def search_books(keyword: str) -> list:
 
         book["type"] = "book"
 
+        book["title"] = book.get("name", "")
+
+        book["description"] = book.get("review", "")
+
         book["image"] = (
-            book.get("image_url")
+            book.get("photo_url")
+            or book.get("image_url")
             or book.get("cover_url")
             or book.get("cover_image")
             or book.get("image")
             or ""
         )
 
-        book["url"] = book.get("url", "")
+        book["url"] = (
+            book.get("buy_url")
+            or book.get("url")
+            or ""
+        )
 
         results.append(book)
 
-    print("Books found:", len(results))
-    print("Book results:", results)
+    print("Books found:", len(results), flush=True)
+    print("Book results:", results, flush=True)
 
     return results
 
@@ -128,13 +158,20 @@ def search_videos(keyword: str) -> list:
 
     for video in videos:
 
-        url = video["url"] or ""
+        url = video.get("url") or ""
 
         video["type"] = "video"
+
+        video["title"] = (
+            video.get("title")
+            or video.get("name")
+            or ""
+        )
 
         video["image"] = (
             video.get("image_url")
             or video.get("thumbnail_url")
+            or video.get("photo_url")
             or ""
         )
 
@@ -160,13 +197,13 @@ def search_videos(keyword: str) -> list:
         else:
             video["url"] = url
 
-        print("Video title:", video["title"])
-        print("Video URL:", video["url"])
-        print("Thumbnail:", video["image"])
+        print("Video title:", video["title"], flush=True)
+        print("Video URL:", video["url"], flush=True)
+        print("Thumbnail:", video["image"], flush=True)
 
         results.append(video)
 
-    print("Videos found:", len(results))
+    print("Videos found:", len(results), flush=True)
 
     return results
 
@@ -183,19 +220,36 @@ def search_games(keyword: str) -> list:
 
         game["type"] = "game"
 
+        game["title"] = (
+            game.get("title")
+            or game.get("name")
+            or ""
+        )
+
+        game["description"] = (
+            game.get("description")
+            or game.get("review")
+            or ""
+        )
+
         game["image"] = (
-            game.get("image_url")
+            game.get("photo_url")
+            or game.get("image_url")
             or game.get("thumbnail_url")
             or game.get("cover_image")
             or game.get("image")
             or ""
         )
 
-        game["url"] = game.get("url", "")
+        game["url"] = (
+            game.get("url")
+            or game.get("buy_url")
+            or ""
+        )
 
         results.append(game)
 
-    print("Games found:", len(results))
-    print("Game results:", results)
+    print("Games found:", len(results), flush=True)
+    print("Game results:", results, flush=True)
 
     return results
