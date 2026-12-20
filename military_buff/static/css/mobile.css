@@ -1,0 +1,73 @@
+@media (max-width: 767.98px) {
+
+    body {
+        background-attachment: scroll;
+    }
+
+    main {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    main > .container {
+        padding-top: 24px !important;
+    }
+
+    main h1 {
+        font-size: 1.8rem;
+    }
+
+    main h3 {
+        font-size: 1.35rem;
+    }
+
+    .navbar .nav-link {
+        padding: 12px 8px;
+    }
+
+    #eraTabs .nav-link,
+    #videoEraTabs .nav-link {
+        font-size: 14px;
+        padding: 12px 5px;
+    }
+
+    .region-card {
+        padding: 8px;
+    }
+
+    .region-card .card-body {
+        width: 100%;
+        padding: 12px 4px;
+    }
+
+    .region-card .card-title {
+        font-size: 1rem;
+    }
+
+    #historyList .btn,
+    #gamesList .btn {
+        display: block;
+        width: 100%;
+        margin-right: 0 !important;
+        font-size: 15px;
+        white-space: normal;
+    }
+
+    #historyList .lead,
+    #gamesList .lead {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .videos-page #videosList > article.video-card {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    img, iframe, video {
+        max-width: 100%;
+    }
+
+    .site-footer {
+        padding-bottom: 85px !important;
+    }
+}

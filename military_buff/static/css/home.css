@@ -1,5 +1,8 @@
+/* Desktop homepage */
+
 .hero {
     min-height: 90vh;
+
     background-image:
         linear-gradient(
             rgba(0, 0, 0, 0.45),
@@ -18,6 +21,7 @@
 .hero-content {
     position: relative;
     z-index: 1;
+    transform: translateY(-380px) translateX(50%);
 }
 
 .hero h1 {
@@ -30,7 +34,98 @@
     line-height: 1.8;
     text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.9);
 }
-.hero-content {
-    position: relative;
-    transform: translateY(-380px) translateX(+50%);
+
+.hero-mobile-image,
+.hero-mobile-links {
+    display: none;
+}
+
+
+/* Mobile and tablet homepage */
+
+@media (max-width: 991.98px) {
+
+    .hero {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+
+        background: #182019;
+    }
+
+    .hero-mobile-image {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .hero > .container {
+        width: 100%;
+        max-width: 680px;
+        padding: 26px 20px 32px;
+        margin: 0 auto;
+    }
+
+    .hero-content {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        transform: none !important;
+
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: clamp(1.75rem, 6.2vw, 2.55rem);
+        line-height: 1.2;
+        margin-bottom: 14px !important;
+    }
+
+    .hero p {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 22px !important;
+    }
+
+    .hero-mobile-links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+
+    .hero-mobile-links a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 46px;
+        padding: 10px 6px;
+
+        border: 1px solid #82916e;
+        border-radius: 7px;
+
+        background: #43563b;
+        color: white;
+
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+}
+
+@media (max-width: 359.98px) {
+
+    .hero > .container {
+        padding: 22px 14px 26px;
+    }
 }

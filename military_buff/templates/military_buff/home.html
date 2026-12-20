@@ -1,19 +1,25 @@
-
 {% extends 'military_buff/base.html' %}
 {% load static %}
+
 {% block title %}Home | Military Buff{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261220-4">
 {% endblock %}
 
 {% block content %}
 
-
 <section class="hero d-flex align-items-center justify-content-center">
+
+    <img class="hero-mobile-image"
+         src="{% static 'images/tank.png' %}"
+         width="1672"
+         height="941"
+         alt="Military tank">
 
     <div class="container text-center">
         <div class="row justify-content-center">
+
             <div class="col-md-9 col-lg-8 hero-content">
 
                 <h1 class="display-4 font-weight-bold mb-4">
@@ -25,15 +31,16 @@
                     and technology. From Hannibal Barca to the
                     Napoleonic Wars and modern conflicts, explore
                     military history, technology, and gaming.
-
-          
                 </p>
 
-               <!--  <a href="#explore" class="btn btn-warning btn-lg">
-                    Explore
-                </a> -->
+                <nav class="hero-mobile-links">
+                    <a href="/books/">Books</a>
+                    <a href="/videos/">Videos</a>
+                    <a href="/games/">Games</a>
+                </nav>
 
             </div>
+
         </div>
     </div>
 
