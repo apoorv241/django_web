@@ -110,18 +110,32 @@ READY=false
 
 for attempt in $(seq 1 20); do
 
-    if curl -fsS \
-        --max-time 5 \
-        -o /dev/null \
-        http://127.0.0.1:8000/; then
+    if docker compose exec -T web python -c '
+import http.client
+import sys
+
+conn = http.client.HTTPConnection(
+    "127.0.0.1", 8000, timeout=5
+)
+
+conn.request("GET", "/")
+
+response = conn.getresponse()
+
+print("HTTP status:", response.status)
+
+sys.exit(0 if response.status == 200 else 1)
+'; then
 
         echo "Django is ready!"
         READY=true
         break
+
     fi
 
     echo "Attempt $attempt: Django not ready yet"
     sleep 2
+
 done
 
 if [ "$READY" != "true" ]; then
