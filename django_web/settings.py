@@ -34,6 +34,22 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+# CSRF Configuration
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+]
+
+# HTTPS Configuration
+HTTPS_ENABLED = (
+    os.environ.get("DJANGO_HTTPS", "False").lower() == "true"
+)
+
+CSRF_COOKIE_SECURE = HTTPS_ENABLED
+SESSION_COOKIE_SECURE = HTTPS_ENABLED
 
 # Application definition
 
