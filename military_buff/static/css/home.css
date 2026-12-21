@@ -21,23 +21,58 @@
 .hero-content {
     position: relative;
     z-index: 1;
-    transform: translateY(-380px) translateX(50%);
+    transform: none;
 }
 
 .hero h1 {
-    font-size: clamp(2rem, 5vw, 4rem);
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+    font-size: clamp(2rem, 3.5vw, 4rem);
+    line-height: 1.2;
+
+    text-shadow:
+        2px 2px 8px rgba(0, 0, 0, 0.8);
 }
 
 .hero p {
     font-size: 1.2rem;
     line-height: 1.8;
-    text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.9);
+
+    text-shadow:
+        1px 1px 5px rgba(0, 0, 0, 0.9);
 }
 
 .hero-mobile-image,
 .hero-mobile-links {
     display: none;
+}
+
+
+/* Desktop responsive positioning */
+
+@media (min-width: 992px) {
+
+    .hero {
+        align-items: flex-start !important;
+
+        padding-top: clamp(30px, 6vh, 80px);
+        padding-bottom: 80px;
+    }
+
+    .hero .row {
+        justify-content: flex-end !important;
+    }
+
+    .hero-content {
+        flex: 0 0 58%;
+        max-width: 58%;
+        min-width: 0;
+
+        transform: none;
+        text-align: center;
+    }
+
+    .hero h1 {
+        overflow-wrap: break-word;
+    }
 }
 
 
@@ -48,6 +83,7 @@
     .hero {
         display: flex !important;
         flex-direction: column;
+
         align-items: stretch !important;
         justify-content: flex-start !important;
 
@@ -62,12 +98,14 @@
         display: block;
         width: 100%;
         height: auto;
+
         object-fit: contain;
     }
 
     .hero > .container {
         width: 100%;
         max-width: 680px;
+
         padding: 26px 20px 32px;
         margin: 0 auto;
     }
@@ -86,18 +124,23 @@
     .hero h1 {
         font-size: clamp(1.75rem, 6.2vw, 2.55rem);
         line-height: 1.2;
+
         margin-bottom: 14px !important;
     }
 
     .hero p {
         font-size: 1rem;
         line-height: 1.6;
+
         margin-bottom: 22px !important;
     }
 
     .hero-mobile-links {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
         gap: 8px;
         max-width: 440px;
         margin: 0 auto;
@@ -105,6 +148,7 @@
 
     .hero-mobile-links a {
         display: flex;
+
         align-items: center;
         justify-content: center;
 
@@ -122,6 +166,9 @@
         text-decoration: none;
     }
 }
+
+
+/* Small mobile screens */
 
 @media (max-width: 359.98px) {
 
