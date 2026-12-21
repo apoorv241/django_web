@@ -41,3 +41,4 @@ __pycache__/
 django_env/
 staticfiles/
 media/
+/compose.dev.yml
